@@ -1,0 +1,44 @@
+rules:
+  - id: java-sql-string-concat
+    languages: [java]
+    severity: ERROR
+    message: SQL-запит зібрано конкатенацією рядка з даними; використайте PreparedStatement з параметрами (CWE-89)
+    metadata:
+      cwe: "CWE-89"
+    patterns:
+      - pattern-either:
+          - pattern: (java.sql.Statement $S).$EXEC("..." + $X, ...)
+          - pattern: (java.sql.Connection $C).prepareStatement("..." + $X, ...)
+          - pattern: |
+              String $Q = "..." + $X + ...;
+              ...
+              $S.$EXEC($Q, ...);
+          - pattern: |
+              $Q = "..." + $X + ...;
+              ...
+              $S.$EXEC($Q, ...);
+      - metavariable-regex:
+          metavariable: $EXEC
+          regex: ^(executeQuery|executeUpdate|execute|addBatch|prepareStatement)$
+  - id: java-shell-command-from-string
+    languages: [java]
+    severity: ERROR
+    message: Команда передається в оболонку як рядок; запускайте програму без оболонки окремими аргументами (CWE-78)
+    metadata:
+      cwe: "CWE-78"
+    pattern-either:
+      - pattern: new ProcessBuilder("/bin/sh", "-c", $CMD)
+      - pattern: new ProcessBuilder($SHELL, $SWITCH, $CMD)
+      - pattern: Runtime.getRuntime().exec($CMD)
+  - id: java-xmlinputfactory-dtd-enabled
+    languages: [java]
+    severity: ERROR
+    message: XMLInputFactory створено без заборони DTD і зовнішніх сутностей (CWE-611)
+    metadata:
+      cwe: "CWE-611"
+    patterns:
+      - pattern: $F = XMLInputFactory.newInstance();
+      - pattern-not-inside: |
+          $F = XMLInputFactory.newInstance();
+          ...
+          $F.setProperty(XMLInputFactory.SUPPORT_DTD, false);
