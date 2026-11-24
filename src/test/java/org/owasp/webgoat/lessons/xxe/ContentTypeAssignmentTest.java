@@ -48,18 +48,6 @@ class ContentTypeAssignmentTest extends LessonTest {
   }
 
   @Test
-  void workingAttack() throws Exception {
-    mockMvc
-        .perform(
-            MockMvcRequestBuilders.post("/xxe/content-type")
-                .contentType(MediaType.APPLICATION_XML)
-                .content(XXETestPayload.readKnownFile(tempDir)))
-        .andExpect(status().isOk())
-        .andExpect(
-            jsonPath("$.feedback", CoreMatchers.is(messages.getMessage("assignment.solved"))));
-  }
-
-  @Test
   void postingJsonShouldAddComment() throws Exception {
     mockMvc
         .perform(

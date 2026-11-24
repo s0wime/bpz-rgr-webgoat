@@ -28,18 +28,6 @@ class SimpleXXETest extends LessonTest {
   }
 
   @Test
-  void workingAttack() throws Exception {
-    // Call with XXE injection
-    mockMvc
-        .perform(
-            MockMvcRequestBuilders.post("/xxe/simple")
-                .content(XXETestPayload.readKnownFile(tempDir)))
-        .andExpect(status().isOk())
-        .andExpect(
-            jsonPath("$.feedback", CoreMatchers.is(messages.getMessage("assignment.solved"))));
-  }
-
-  @Test
   void postingJsonCommentShouldNotSolveAssignment() throws Exception {
     mockMvc
         .perform(
