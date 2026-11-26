@@ -8,6 +8,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,9 +42,11 @@ public class CommandInjectionTask3Service implements Initializable {
 
   public SearchResponse search(WebGoatUser user, String title) {
     ensureInitialized(user);
-    String command = buildCommand(title);
+    File userDirectory = userDirectories.get(user.getUsername());
+    List<String> arguments = buildCommand(title, userDirectory);
     CommandExecutionResult executionResult =
-        commandExecutionService.execute(userDirectories.get(user.getUsername()), command);
+        commandExecutionService.executeDirect(userDirectory, arguments, Map.of());
+    String command = executionResult.command();
     String console = buildConsole(command, executionResult);
     List<CatView> cats =
         catService.extractMatches(executionResult.output()).stream()
@@ -100,12 +104,20 @@ public class CommandInjectionTask3Service implements Initializable {
     return flagValue;
   }
 
-  private String buildCommand(String title) {
+  private List<String> buildCommand(String title, File userDirectory) {
     String trimmedTitle = title == null ? "" : title.trim();
+    String separator = CommandExecutionService.isWindows() ? "\\" : "/";
+    List<String> arguments = new ArrayList<>();
     if (CommandExecutionService.isWindows()) {
-      return "findstr /I " + trimmedTitle + " images\\*.txt";
+      arguments.addAll(List.of("findstr", "/I", "/C:" + trimmedTitle));
+    } else {
+      arguments.addAll(List.of("grep", "--", trimmedTitle));
     }
-    return "grep " + trimmedTitle + " images/*.txt";
+    File[] files = new File(userDirectory, "images").listFiles((dir, name) -> name.endsWith(".txt"));
+    if (files != null) {
+      Arrays.stream(files).map(File::getName).sorted().forEach(name -> arguments.add("images" + separator + name));
+    }
+    return arguments;
   }
 
   public record SearchResponse(

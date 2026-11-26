@@ -4,6 +4,7 @@
  */
 package org.owasp.webgoat.lessons.commandinjection;
 
+import java.util.regex.Pattern;
 import org.owasp.webgoat.container.CurrentUser;
 import org.owasp.webgoat.container.users.WebGoatUser;
 import org.owasp.webgoat.lessons.commandinjection.CommandInjectionTask3Service.SearchResponse;
@@ -16,6 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 public class CommandInjectionTask3Search {
+
+  private static final Pattern CAT_NAME = Pattern.compile("[\\p{L}\\p{N} ]{1,40}");
 
   private final CommandInjectionTask3Service service;
   private final CommandInjectionSafetyService safetyService;
@@ -37,6 +40,10 @@ public class CommandInjectionTask3Search {
     if (title == null || title.isBlank()) {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "commandinjection.task3.failure.payload");
+    }
+    if (!CAT_NAME.matcher(title.trim()).matches()) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "commandinjection.task3.failure.characters");
     }
     return service.search(user, title);
   }

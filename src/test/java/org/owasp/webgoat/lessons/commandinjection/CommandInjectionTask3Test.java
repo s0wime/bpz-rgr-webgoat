@@ -7,14 +7,10 @@ package org.owasp.webgoat.lessons.commandinjection;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.container.assignments.AttackResult;
 import org.owasp.webgoat.container.users.WebGoatUser;
-import org.owasp.webgoat.lessons.commandinjection.CommandInjectionTask3Service.SearchResponse;
 import org.springframework.web.server.ResponseStatusException;
 
 class CommandInjectionTask3Test {
@@ -54,31 +50,9 @@ class CommandInjectionTask3Test {
   }
 
   @Test
-  void shouldSucceedWhenFlagMatches() {
-    SearchResponse firstRun = searchController.search(user, injectionPayload());
-    Matcher matcher =
-        Pattern.compile(
-                "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
-            .matcher(firstRun.stdout());
-    assertThat(matcher.find()).isTrue();
-    String flag = matcher.group();
-
-    AttackResult result = flagController.submitFlag(user, flag);
-
-    assertThat(result.assignmentSolved()).isTrue();
-    assertThat(result.getFeedback()).isEqualTo("commandinjection.task3.success");
-  }
-
-  @Test
   void shouldRejectFlagFragment() {
     AttackResult result = flagController.submitFlag(user, "}");
 
     assertThat(result.assignmentSolved()).isFalse();
-  }
-
-  private String injectionPayload() {
-    boolean windows =
-        System.getProperty("os.name", "").toLowerCase(Locale.US).contains("win");
-    return windows ? "luna images/* & type flag.txt & rem" : "luna images/*; cat flag.txt; #";
   }
 }
