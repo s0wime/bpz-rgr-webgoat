@@ -2,7 +2,7 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$(mkdir -p "${OUT_DIR:-./scans}" && cd "${OUT_DIR:-./scans}" && pwd)"
-JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home}"
+JAVA_HOME="${WEBGOAT_JAVA_HOME:-/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home}"
 export JAVA_HOME
 
 L=src/main/java/org/owasp/webgoat
